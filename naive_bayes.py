@@ -73,3 +73,59 @@ class BernoulliNaiveBayes:
     def predict(self, documents):
         # Return the predicted class for each document.
         return [self.predict_one(words) for words in documents]
+
+
+class MultinomialNaiveBayes:
+
+    def __init__(self):
+        self.num_attributes = 0
+        self.classes = []
+        self.log_prior = {}   # class -> log P(c)
+        self.log_theta = {}   # class -> list of log θ(w|c), one per word
+
+    def fit(self, documents, labels, num_attributes):
+        self.num_attributes = num_attributes
+        total_docs = len(documents)
+        class_counts = Counter(labels)
+        self.classes = list(class_counts)
+
+        # word_counts[c][i] = number of documents of class c that contain word i
+        # total_words[c]    = total number of (present) words in all documents of class c
+        word_counts = {c: [0] * num_attributes for c in self.classes}
+        total_words = {c: 0 for c in self.classes}
+        for words, label in zip(documents, labels):
+            for i in words:
+                word_counts[label][i] += 1
+            total_words[label] += len(words)
+
+        for c in self.classes:
+            # Prior: how frequent the class is
+            self.log_prior[c] = math.log(class_counts[c] / total_docs)
+
+            # Word probabilities with Laplace smoothing: (count + 1) / (total_words_c + V)
+            denominator = total_words[c] + num_attributes
+            self.log_theta[c] = [
+                math.log((word_counts[c][i] + 1) / denominator)
+                for i in range(num_attributes)
+            ]
+
+    def predict_one(self, words):
+        best_class = None
+        best_score = -math.inf
+
+        for c in self.classes:
+            log_theta = self.log_theta[c]
+
+            # Only the words present in the document contribute
+            score = self.log_prior[c]
+            for i in words:
+                score += log_theta[i]
+
+            if score > best_score:
+                best_score = score
+                best_class = c
+
+        return best_class
+
+    def predict(self, documents):
+        return [self.predict_one(words) for words in documents]

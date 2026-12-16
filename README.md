@@ -30,9 +30,9 @@ The files follow the ARFF structure, except the `@data` section, which stores sp
 naive_bayes_reuters/
 ├── data/              # dataset files (not committed)
 ├── data_loader.py     # reads the files and applies the simplifications
-├── naive_bayes.py     # the model (training + classification)   [TODO]
-├── evaluation.py      # accuracy + train/test experiment         [TODO]
-└── main.py            # runs the experiments for 100 and 1309    [TODO]
+├── naive_bayes.py     # the models: Bernoulli and Multinomial Naive Bayes
+├── evaluation.py      # accuracy + train/test experiment         
+└── main.py            # model selection menu + runs the experiments for 100 and 1309
 ```
 
 ## Results - Bernoulli
@@ -47,6 +47,24 @@ More words give the model more specific evidence for each class, but the gain is
 limited: in the Bernoulli model every absent word also contributes to the score,
 and with 1309 attributes most of them are rare words that add noise. The naive
 independence assumption is also violated more often with a larger vocabulary.
+
+
+## Results - Multinomial
+
+| Dataset         | Training docs | Testing docs | Classes | Accuracy   | vs Bernoulli |
+|-----------------|---------------|--------------|---------|------------|--------------|
+| 100 attributes  | 4702          | 2351         | 16      | **69.50%** | +5.44        |
+| 1309 attributes | 4702          | 2351         | 16      | **74.73%** | +8.08        |
+
+The multinomial model outperforms the Bernoulli model on both datasets, using the
+same binary data. Using the larger vocabulary improves its accuracy by about 5.2
+percentage points, roughly twice the gain of the Bernoulli model (2.6 points).
+The difference comes from how absent words are treated: the Bernoulli model adds
+a `log (1 - p)` term for every absent word, while the multinomial model ignores
+them and decides only on the words actually present in the document. With 1309
+attributes, most words in the vocabulary are absent from any given document, so
+the noise they introduce in the Bernoulli model grows, while the multinomial
+model is not affected by it.
 
 ## Progress log
 
@@ -93,3 +111,23 @@ the documents and their labels.
 **How:**
 - The file paths are listed in `EXPERIMENTS` as (name, train file, test file).
 - For each experiment it calls `run_experiment` and prints the summary.
+
+
+### 5. Multinomial Naive Bayes and model selection
+**What:** a second model, `MultinomialNaiveBayes`, in `naive_bayes.py`, and a menu in
+`main.py` to choose which model to run.
+
+**How:**
+- Uses the same binary data and the same data loader as the Bernoulli model.
+- Training is done by counting, in a single pass over the data:
+  - prior `P(c)` = documents in class c / total documents;
+  - for each class and word, the number of documents of the class that contain the word;
+  - for each class, the total number of present words in all its documents.
+- Laplace smoothing: `θ(w|c) = (count + 1) / (total_words_in_class + V)`, where V is the
+  vocabulary size, so no probability is 0.
+- `log θ` is precomputed in `fit`.
+- Classification: `score(c) = log P(c) + Σ log θ(w|c)`, summed only over the words present
+  in the document (absent words are ignored); the class with the highest score is returned.
+- `run_experiment` in `evaluation.py` now takes the model class as a parameter
+  (default: Bernoulli).
+- `main.py` asks the user to choose the model: 1 = Bernoulli, 2 = Multinomial, 3 = Both.

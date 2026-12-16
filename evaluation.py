@@ -12,7 +12,7 @@ def accuracy(predicted, actual):
     return correct / len(actual)
 
 
-def run_experiment(train_path, test_path):
+def run_experiment(train_path, test_path, model_class=BernoulliNaiveBayes):
     num_attributes, train_docs, train_labels = load_dataset(train_path)
     test_num_attributes, test_docs, test_labels = load_dataset(test_path)
 
@@ -22,7 +22,7 @@ def run_experiment(train_path, test_path):
             f"{num_attributes} vs {test_num_attributes} attributes"
         )
 
-    model = BernoulliNaiveBayes()
+    model = model_class()
     model.fit(train_docs, train_labels, num_attributes)
     predictions = model.predict(test_docs)
 
