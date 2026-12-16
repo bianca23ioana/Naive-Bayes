@@ -49,3 +49,17 @@ the documents and their labels.
   - keeps only the first topic after `#`.
 - Documents without a topic are skipped.
 - A standard ARFF library cannot be used because the `@data` section is non-standard.
+
+
+### 2. Naive Bayes model
+**What:** `naive_bayes.py` implements a Bernoulli Naive Bayes classifier
+(`fit`, `predict_one`, `predict`).
+
+**How:**
+- Training is done by counting, in a single pass over the data:
+  - prior `P(c)` = documents in class c / total documents;
+  - for each class and word, the number of documents of the class that contain the word.
+- Laplace smoothing: `p(w|c) = (count + 1) / (docs_in_class + 2)`, so no probability is 0 or 1.
+- `log p` and `log (1 - p)` are precomputed in `fit` to avoid underflow and repeated work.
+- Classification: `score(c) = log P(c) + Σ (log p if the word is present, else log (1 - p))`;
+  the class with the highest score is returned.
