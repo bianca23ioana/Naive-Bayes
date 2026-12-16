@@ -35,6 +35,19 @@ naive_bayes_reuters/
 └── main.py            # runs the experiments for 100 and 1309    [TODO]
 ```
 
+## Results - Bernoulli
+
+| Dataset         | Training docs | Testing docs | Classes | Accuracy   |
+|-----------------|---------------|--------------|---------|------------|
+| 100 attributes  | 4702          | 2351         | 16      | **64.06%** |
+| 1309 attributes | 4702          | 2351         | 16      | **66.65%** |
+
+Using the larger vocabulary improves the accuracy by about 2.6 percentage points.
+More words give the model more specific evidence for each class, but the gain is
+limited: in the Bernoulli model every absent word also contributes to the score,
+and with 1309 attributes most of them are rare words that add noise. The naive
+independence assumption is also violated more often with a larger vocabulary.
+
 ## Progress log
 
 ### 1. Data loader
