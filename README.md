@@ -48,6 +48,24 @@ limited: in the Bernoulli model every absent word also contributes to the score,
 and with 1309 attributes most of them are rare words that add noise. The naive
 independence assumption is also violated more often with a larger vocabulary.
 
+
+## Results - Multinomial
+
+| Dataset         | Training docs | Testing docs | Classes | Accuracy   | vs Bernoulli |
+|-----------------|---------------|--------------|---------|------------|--------------|
+| 100 attributes  | 4702          | 2351         | 16      | **69.50%** | +5.44        |
+| 1309 attributes | 4702          | 2351         | 16      | **74.73%** | +8.08        |
+
+The multinomial model outperforms the Bernoulli model on both datasets, using the
+same binary data. Using the larger vocabulary improves its accuracy by about 5.2
+percentage points, roughly twice the gain of the Bernoulli model (2.6 points).
+The difference comes from how absent words are treated: the Bernoulli model adds
+a `log (1 - p)` term for every absent word, while the multinomial model ignores
+them and decides only on the words actually present in the document. With 1309
+attributes, most words in the vocabulary are absent from any given document, so
+the noise they introduce in the Bernoulli model grows, while the multinomial
+model is not affected by it.
+
 ## Progress log
 
 ### 1. Data loader
