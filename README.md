@@ -30,9 +30,9 @@ The files follow the ARFF structure, except the `@data` section, which stores sp
 naive_bayes_reuters/
 ├── data/              # dataset files (not committed)
 ├── data_loader.py     # reads the files and applies the simplifications
-├── naive_bayes.py     # the model (training + classification)   [TODO]
-├── evaluation.py      # accuracy + train/test experiment         [TODO]
-└── main.py            # runs the experiments for 100 and 1309    [TODO]
+├── naive_bayes.py     # the models: Bernoulli and Multinomial Naive Bayes
+├── evaluation.py      # accuracy + train/test experiment         
+└── main.py            # model selection menu + runs the experiments for 100 and 1309
 ```
 
 ## Results - Bernoulli
@@ -93,3 +93,23 @@ the documents and their labels.
 **How:**
 - The file paths are listed in `EXPERIMENTS` as (name, train file, test file).
 - For each experiment it calls `run_experiment` and prints the summary.
+
+
+### 5. Multinomial Naive Bayes and model selection
+**What:** a second model, `MultinomialNaiveBayes`, in `naive_bayes.py`, and a menu in
+`main.py` to choose which model to run.
+
+**How:**
+- Uses the same binary data and the same data loader as the Bernoulli model.
+- Training is done by counting, in a single pass over the data:
+  - prior `P(c)` = documents in class c / total documents;
+  - for each class and word, the number of documents of the class that contain the word;
+  - for each class, the total number of present words in all its documents.
+- Laplace smoothing: `θ(w|c) = (count + 1) / (total_words_in_class + V)`, where V is the
+  vocabulary size, so no probability is 0.
+- `log θ` is precomputed in `fit`.
+- Classification: `score(c) = log P(c) + Σ log θ(w|c)`, summed only over the words present
+  in the document (absent words are ignored); the class with the highest score is returned.
+- `run_experiment` in `evaluation.py` now takes the model class as a parameter
+  (default: Bernoulli).
+- `main.py` asks the user to choose the model: 1 = Bernoulli, 2 = Multinomial, 3 = Both.
