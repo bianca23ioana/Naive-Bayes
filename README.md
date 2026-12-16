@@ -63,3 +63,20 @@ the documents and their labels.
 - `log p` and `log (1 - p)` are precomputed in `fit` to avoid underflow and repeated work.
 - Classification: `score(c) = log P(c) + Σ (log p if the word is present, else log (1 - p))`;
   the class with the highest score is returned.
+
+
+### 3. Evaluation
+**What:** `evaluation.py` computes the accuracy and runs a complete experiment.
+
+**How:**
+- `accuracy(predicted, actual)` = correctly classified documents / total documents.
+- `run_experiment(train_path, test_path)`: loads both files, checks they use the same
+  number of attributes, trains the model, classifies the test documents and returns
+  a summary (attributes, number of documents, number of classes, accuracy).
+
+### 4. Main
+**What:** `main.py` runs the experiments on both datasets and prints the results.
+
+**How:**
+- The file paths are listed in `EXPERIMENTS` as (name, train file, test file).
+- For each experiment it calls `run_experiment` and prints the summary.
